@@ -1,61 +1,134 @@
 # SourceMind AI
 
-Plataforma RAG para consulta inteligente de documentos internos com respostas fundamentadas, fontes verificáveis e métricas de uso.
+[![CI](https://github.com/marcoaurelioleal-AI/SourceMind-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoaurelioleal-AI/SourceMind-AI/actions/workflows/ci.yml)
+
+Plataforma RAG para consulta inteligente de documentos internos, com respostas fundamentadas, fontes verificáveis, histórico de perguntas, feedback humano e métricas de uso.
 
 > O SourceMind AI foi desenvolvido para demonstrar como sistemas RAG podem ser construídos com foco em produção: recuperação de contexto, respostas fundamentadas, fontes verificáveis, feedback humano, métricas de qualidade e arquitetura backend escalável.
 
-## Status do desenvolvimento
+## 1. Sobre o Projeto
 
-Este projeto está sendo construído por etapas. A etapa atual entrega a fundação do backend:
+SourceMind AI é uma plataforma full stack de AI Engineering para ingestão de PDFs internos e consulta via RAG. O sistema extrai texto, cria chunks, gera embeddings, busca trechos relevantes em PostgreSQL com pgvector e usa um provider LLM configurável para responder com fontes.
 
-- FastAPI com health check.
-- Configuração tipada por variáveis de ambiente.
-- Logging centralizado.
-- Abstração de provedores de IA.
-- Provider principal Gemini, provider opcional OpenAI e MockProvider para demo local.
-- SQLAlchemy 2.0, Alembic e migração inicial com PostgreSQL + pgvector.
-- Modelos relacionais para usuários, documentos, chunks, perguntas, fontes, feedback e métricas RAG.
-- Seed idempotente com credenciais de demonstração.
-- Autenticação JWT com registro, login, usuário atual e base de permissões por papel.
-- Upload de PDF, extração de texto, chunking com overlap e embeddings via provider ativo.
-- Rotas para listar documentos, consultar detalhes, listar chunks e remover documentos.
-- Perguntas RAG por documento com retrieval vetorial, fontes verificáveis e métricas de latência.
-- Feedback humano por resposta e métricas agregadas de documentos/RAG.
-- Testes iniciais de saúde da API e fallback do provider.
+Repositório: [marcoaurelioleal-AI/SourceMind-AI](https://github.com/marcoaurelioleal-AI/SourceMind-AI)
 
-## Provedores de IA
+## 2. Problema Que Resolve
 
-O backend nunca chama Gemini ou OpenAI diretamente a partir das rotas. Toda integração passa pela camada `app/services/llm`.
+Empresas acumulam políticas, contratos, manuais e documentos operacionais em PDFs difíceis de consultar. Um chat simples com PDF não basta para uso real: é preciso rastrear fontes, registrar perguntas, coletar feedback, medir qualidade e manter a arquitetura pronta para evolução.
 
-- `LLM_PROVIDER=gemini`: usa Google GenAI SDK quando `GEMINI_API_KEY` estiver configurada.
-- `LLM_PROVIDER=openai`: usa OpenAI SDK quando `OPENAI_API_KEY` estiver configurada.
-- `LLM_PROVIDER=mock`: roda sem nenhuma chave de API.
-- Se Gemini ou OpenAI forem selecionados sem chave, o sistema usa MockProvider com aviso no log.
+## 3. Solução Proposta
 
-## Como rodar a etapa atual
+O SourceMind AI centraliza upload, processamento, recuperação semântica, resposta fundamentada, histórico e métricas em uma aplicação SaaS com backend FastAPI, frontend React, banco relacional e busca vetorial.
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+## 4. O Que É RAG
+
+RAG, ou Retrieval-Augmented Generation, combina recuperação de informação com geração por LLM. Antes de responder, o sistema busca trechos relevantes no banco vetorial e envia esse contexto ao modelo. Isso reduz alucinação e permite mostrar as fontes usadas.
+
+## 5. Por Que Este Projeto É Voltado Para AI Engineering
+
+- Separação clara entre rotas, schemas, repositories e services.
+- Providers de IA intercambiáveis: Gemini, OpenAI e Mock.
+- Persistência relacional para usuários, documentos, perguntas, fontes, feedback e métricas.
+- Busca vetorial com PostgreSQL e pgvector.
+- Guardrails de prompt para respostas fundamentadas.
+- Docker Compose para execução reprodutível.
+- Testes automatizados e CI.
+
+## 6. Arquitetura
+
+```text
+React/Vite Frontend
+        |
+        v
+FastAPI API -> Services -> Repositories -> PostgreSQL + pgvector
+        |
+        v
+LLM Provider Factory -> Gemini / OpenAI / Mock
 ```
 
-Acesse:
+Camadas principais:
 
-- API: http://localhost:8000
-- Swagger: http://localhost:8000/docs
-- Health: http://localhost:8000/health
+- `app/api/routes`: endpoints HTTP.
+- `app/schemas`: contratos Pydantic v2.
+- `app/services`: regras de negócio, RAG, chunking, embeddings e métricas.
+- `app/repositories`: acesso a dados com SQLAlchemy 2.0.
+- `frontend/src`: interface React com TypeScript e Tailwind.
 
-## Como rodar os testes
+## 7. Pipeline RAG
 
-```bash
-pytest
-```
+1. Upload de PDF.
+2. Extração de texto por página com PyMuPDF.
+3. Chunking com tamanho e overlap configuráveis.
+4. Geração de embeddings pelo provider ativo.
+5. Persistência dos chunks com pgvector.
+6. Embedding da pergunta.
+7. Recuperação dos chunks mais similares.
+8. Montagem do prompt com guardrails.
+9. Geração da resposta.
+10. Registro de pergunta, fontes e métricas.
 
-## Banco de dados
+## 8. Tecnologias Utilizadas
 
-A migração inicial cria a extensão `vector` no PostgreSQL e as tabelas principais da plataforma:
+Backend:
+
+- Python 3.12+
+- FastAPI
+- SQLAlchemy 2.0
+- Alembic
+- Pydantic v2
+- PostgreSQL
+- pgvector
+- PyMuPDF
+- Pytest
+
+IA:
+
+- Google GenAI SDK
+- OpenAI SDK
+- MockProvider determinístico
+
+Frontend:
+
+- React
+- Vite
+- TypeScript
+- Tailwind CSS
+- Axios
+- Lucide React
+- Recharts
+
+Infra:
+
+- Docker
+- Docker Compose
+- GitHub Actions
+
+## 9. Provedores de IA
+
+Toda chamada de IA passa por `app/services/llm`.
+
+- `LLM_PROVIDER=gemini`: usa Gemini como provider principal.
+- `LLM_PROVIDER=openai`: usa OpenAI como provider opcional.
+- `LLM_PROVIDER=mock`: roda sem chave externa, ideal para demo local e testes.
+- Se Gemini/OpenAI forem selecionados sem chave, o sistema faz fallback seguro para MockProvider e registra aviso em log.
+
+## 10. Funcionalidades
+
+- Registro e login com JWT.
+- Perfis `admin`, `analyst` e `viewer`.
+- Upload e processamento de PDF.
+- Listagem de documentos e chunks.
+- Perguntas RAG por documento.
+- Respostas com fontes verificáveis.
+- Histórico de perguntas.
+- Feedback por resposta.
+- Métricas agregadas de uso e qualidade.
+- Dashboard React.
+- Execução completa com Docker.
+
+## 11. Modelagem De Dados
+
+Tabelas principais:
 
 - `users`
 - `documents`
@@ -65,87 +138,113 @@ A migração inicial cria a extensão `vector` no PostgreSQL e as tabelas princi
 - `answer_feedback`
 - `rag_metrics`
 
-Para aplicar a migração:
+A migração Alembic inicial cria `CREATE EXTENSION IF NOT EXISTS vector;` para habilitar pgvector no PostgreSQL.
 
-```bash
-alembic upgrade head
+## 12. Guardrails
+
+O prompt do RAG instrui o assistente a:
+
+- responder apenas com o contexto fornecido;
+- declarar quando a resposta não estiver nos documentos;
+- não inventar dados;
+- não usar conhecimento externo;
+- indicar fontes quando possível;
+- explicar limitações quando os trechos forem insuficientes ou conflitantes.
+
+Resposta segura padrão:
+
+```text
+Não encontrei essa informação nos documentos enviados.
 ```
 
-Para criar usuários demo:
+## 13. Métricas E Avaliação
 
-```bash
-python -m app.db.seed
-```
+O sistema acompanha:
 
-Credenciais de demonstração:
+- total de documentos;
+- documentos processados;
+- total de perguntas;
+- taxa de feedback positivo;
+- latência média;
+- chunks médios recuperados;
+- perguntas sem resposta;
+- documentos mais consultados.
 
-- `admin@sourcemind.ai` / `admin123`
-- `analyst@sourcemind.ai` / `analyst123`
-- `viewer@sourcemind.ai` / `viewer123`
+## 14. Como Rodar Com Docker
 
-Essas credenciais existem apenas para ambiente local e portfólio. Em produção, a criação de usuários deve exigir fluxo administrativo, rotação de senha e políticas de autenticação mais fortes.
-
-## Como rodar com Docker
-
-O Docker Compose sobe PostgreSQL com pgvector, API FastAPI e frontend React/Vite.
-
-```bash
+```powershell
+cd E:\sourcemind-ai
 docker compose up --build
-```
-
-Se a porta `8000` já estiver ocupada na sua máquina:
-
-```bash
-$env:API_PORT="8001"
-docker compose up --build
-```
-
-Se a porta `5173` já estiver ocupada:
-
-```bash
-$env:FRONTEND_PORT="5174"
-docker compose up --build
-```
-
-O serviço `api` executa automaticamente:
-
-```bash
-alembic upgrade head
-python -m app.db.seed
-uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Acesse:
 
-- API: http://localhost:8000, ou a porta definida em `API_PORT`
+- Frontend: http://localhost:5173
+- API: http://localhost:8000
 - Swagger: http://localhost:8000/docs
 - Health: http://localhost:8000/health
-- Frontend: http://localhost:5173, ou a porta definida em `FRONTEND_PORT`
-- PostgreSQL no host: `localhost:5433`, ou a porta definida em `POSTGRES_PORT`
 
-Quando `API_PORT` for alterada, o frontend recebe `VITE_API_URL=http://localhost:<API_PORT>` automaticamente pelo `docker-compose.yml`.
+Se as portas padrão estiverem ocupadas:
 
-Por padrão, o Compose usa `LLM_PROVIDER=mock`, então o backend sobe sem chave Gemini/OpenAI. Para testar Gemini, crie um `.env` próprio no futuro ou ajuste a variável `GEMINI_API_KEY` no serviço `api`.
-
-Para parar os containers:
-
-```bash
-docker compose down
+```powershell
+$env:API_PORT="8001"
+$env:FRONTEND_PORT="5174"
+docker compose up --build
 ```
 
-## Autenticação
+Com essas portas:
 
-Endpoints disponíveis nesta etapa:
+- Frontend: http://localhost:5174
+- API: http://localhost:8001
+
+O Compose usa `LLM_PROVIDER=mock` por padrão, então o projeto roda sem Gemini ou OpenAI.
+
+## 15. Como Rodar Localmente
+
+Backend:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+alembic upgrade head
+python -m app.db.seed
+uvicorn app.main:app --reload
+```
+
+Frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+## 16. Variáveis De Ambiente
+
+Use `.env.example` como referência. Principais variáveis:
+
+- `DATABASE_URL`
+- `SECRET_KEY`
+- `LLM_PROVIDER`
+- `GEMINI_API_KEY`
+- `OPENAI_API_KEY`
+- `CHUNK_SIZE`
+- `CHUNK_OVERLAP`
+- `RETRIEVAL_TOP_K`
+- `CORS_ORIGINS`
+
+Nunca versionar `.env`.
+
+## 17. Endpoints Principais
+
+Autenticação:
 
 - `POST /auth/register`
 - `POST /auth/login`
 - `GET /users/me`
 
-O MVP permite registro livre para facilitar demonstração e testes. Em produção, esse fluxo deve exigir aprovação administrativa, verificação de e-mail, política de senha mais forte e rate limiting no login.
-
-## Documentos
-
-Endpoints disponíveis nesta etapa:
+Documentos:
 
 - `POST /documents/upload`
 - `GET /documents`
@@ -153,22 +252,14 @@ Endpoints disponíveis nesta etapa:
 - `GET /documents/{document_id}/chunks`
 - `DELETE /documents/{document_id}`
 
-O upload aceita apenas PDF. O arquivo é extraído com PyMuPDF, dividido em chunks com overlap configurável e persistido com embeddings gerados pelo provider ativo. Em `LLM_PROVIDER=mock`, o fluxo roda sem chave externa.
-
-## Perguntas RAG
-
-Endpoints disponíveis nesta etapa:
+RAG:
 
 - `POST /documents/{document_id}/ask`
 - `GET /questions`
 - `GET /questions/{question_id}`
 - `GET /documents/{document_id}/questions`
 
-O fluxo gera embedding da pergunta, recupera os chunks mais similares com pgvector, monta um prompt com guardrails, chama o provider ativo, salva pergunta, fontes e métrica RAG. Se nenhum contexto for recuperado, a resposta segura é: `Não encontrei essa informação nos documentos enviados.`
-
-## Feedback e métricas
-
-Endpoints disponíveis nesta etapa:
+Feedback e métricas:
 
 - `POST /questions/{question_id}/feedback`
 - `GET /questions/{question_id}/feedback`
@@ -176,14 +267,61 @@ Endpoints disponíveis nesta etapa:
 - `GET /metrics/rag`
 - `GET /metrics/documents`
 
-As métricas são escopadas por permissão: admin enxerga a plataforma inteira; analyst enxerga seus próprios documentos e perguntas. Viewer não acessa os endpoints de métricas no MVP.
+## 18. Frontend React
 
-## Próximas etapas
+O frontend inclui:
 
-1. Banco PostgreSQL, SQLAlchemy, pgvector e Alembic.
-2. Autenticação JWT, usuários seed e permissões.
-3. Upload de PDF, extração com PyMuPDF e chunking.
-4. Embeddings, busca vetorial e pipeline RAG.
-5. Feedback, métricas e histórico.
-6. Frontend React com dashboard, documentos, chat, histórico e métricas.
-7. Docker Compose completo.
+- login e registro;
+- sidebar fixa;
+- dashboard com cards e gráficos;
+- tela de documentos com upload, status e chunks;
+- chat RAG com fontes destacadas;
+- histórico de perguntas;
+- tela de métricas;
+- tratamento amigável de erros de API.
+
+## 19. Testes
+
+Backend:
+
+```powershell
+pytest
+```
+
+Frontend:
+
+```powershell
+cd frontend
+npm run build
+npm audit --audit-level=moderate
+```
+
+CI:
+
+- backend compile + pytest;
+- frontend npm audit + build;
+- validação do Docker Compose.
+
+## 20. Screenshots
+
+As capturas devem ser salvas em `docs/screenshots`:
+
+- dashboard;
+- documentos;
+- chat RAG com fontes;
+- histórico;
+- métricas.
+
+## 21. Roadmap
+
+- Upload de DOCX.
+- Suporte a múltiplos documentos na mesma pergunta.
+- Avaliação automática de groundedness.
+- Observabilidade com logs estruturados.
+- Deploy em cloud.
+- CI/CD com deploy automatizado.
+- Controle avançado de permissões.
+
+## 22. O Que Aprendi Construindo Este Projeto
+
+Este projeto consolida práticas essenciais de AI Engineering em produção: separar provider de IA da regra de negócio, persistir fontes e métricas, validar respostas por contexto recuperado, criar fallback local sem API key e integrar backend, frontend, banco vetorial, testes e Docker em uma experiência demonstrável.
