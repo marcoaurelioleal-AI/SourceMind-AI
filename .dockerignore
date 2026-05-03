@@ -1,0 +1,15 @@
+.deps
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+pytest-cache-files-*
+.ruff_cache
+.mypy_cache
+.git
+.gitignore
+.env
+uploads
+frontend/node_modules
+frontend/dist
