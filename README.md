@@ -225,13 +225,18 @@ npm run dev
 Use `.env.example` como referência. Principais variáveis:
 
 - `DATABASE_URL`
-- `SECRET_KEY`
+- `SECRET_KEY`: obrigatório e forte em produção; não use o valor de exemplo fora do ambiente local.
+- `ENVIRONMENT`: use `development`, `test` ou `production`.
+- `ENABLE_DEMO_SEED`: controla criação de usuários demo; por padrão fica ativo em desenvolvimento e desativado em produção.
 - `LLM_PROVIDER`
 - `GEMINI_API_KEY`
 - `OPENAI_API_KEY`
 - `CHUNK_SIZE`
 - `CHUNK_OVERLAP`
 - `RETRIEVAL_TOP_K`
+- `MAX_PDF_UPLOAD_SIZE_MB`: limite máximo de tamanho do PDF enviado.
+- `MAX_PDF_PAGES`: limite máximo de páginas processadas por PDF.
+- `MAX_DOCUMENT_CHUNKS`: limite máximo de chunks gerados por documento.
 - `CORS_ORIGINS`
 
 Nunca versionar `.env`.
@@ -304,13 +309,27 @@ CI:
 
 ## 20. Screenshots
 
-As capturas devem ser salvas em `docs/screenshots`:
+As telas abaixo mostram o SourceMind AI em funcionamento, desde o acesso inicial até a consulta inteligente com evidências verificáveis.
 
-- dashboard;
-- documentos;
-- chat RAG com fontes;
-- histórico;
-- métricas.
+### Login
+
+![Login do SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28173%29.png)
+
+### Dashboard
+
+![Dashboard do SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28174%29.png)
+
+### Documentos
+
+![Gestão de documentos no SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28175%29.png)
+
+### Consulta Inteligente
+
+![Consulta inteligente com evidências verificáveis](docs/screenshots/Captura%20de%20Tela%20%28176%29.png)
+
+### Histórico
+
+![Histórico de perguntas e respostas](docs/screenshots/Captura%20de%20Tela%20%28177%29.png)
 
 ## 21. Roadmap
 
