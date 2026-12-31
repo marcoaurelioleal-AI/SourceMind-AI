@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from jose import jwt
-from jose import JWTError
+import jwt
 from passlib.context import CryptContext
 
 from app.core.config import Settings
@@ -36,5 +35,5 @@ def create_access_token(
 def decode_access_token(token: str, settings: Settings) -> dict[str, Any]:
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
-    except JWTError as exc:
+    except jwt.InvalidTokenError as exc:
         raise ValueError("Invalid authentication token.") from exc
