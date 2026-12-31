@@ -2,29 +2,29 @@
 
 [![CI](https://github.com/marcoaurelioleal-AI/SourceMind-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoaurelioleal-AI/SourceMind-AI/actions/workflows/ci.yml)
 
-Plataforma RAG para consulta inteligente de documentos internos, com respostas fundamentadas, fontes verificáveis, histórico de perguntas, feedback humano e métricas de uso.
+Faça uma pergunta sobre os documentos cadastrados e confira os trechos que sustentam a resposta. O SourceMind registra o histórico das consultas e o feedback de quem lê.
 
-> O SourceMind AI foi desenvolvido para demonstrar como sistemas RAG podem ser construídos com foco em produção: recuperação de contexto, respostas fundamentadas, fontes verificáveis, feedback humano, métricas de qualidade e arquitetura backend escalável.
+[Como rodar com Docker](#como-rodar-com-docker) · [Pipeline RAG](#pipeline-rag) · [Testes](#testes) · [Telas](#telas)
 
-## 1. Sobre o Projeto
+## Sobre o Projeto
 
 SourceMind AI é uma plataforma full stack de AI Engineering para ingestão de PDFs internos e consulta via RAG. O sistema extrai texto, cria chunks, gera embeddings, busca trechos relevantes em PostgreSQL com pgvector e usa um provider LLM configurável para responder com fontes.
 
 Repositório: [marcoaurelioleal-AI/SourceMind-AI](https://github.com/marcoaurelioleal-AI/SourceMind-AI)
 
-## 2. Problema Que Resolve
+## Problema Que Resolve
 
 Empresas acumulam políticas, contratos, manuais e documentos operacionais em PDFs difíceis de consultar. Um chat simples com PDF não basta para uso real: é preciso rastrear fontes, registrar perguntas, coletar feedback, medir qualidade e manter a arquitetura pronta para evolução.
 
-## 3. Solução Proposta
+## Solução Proposta
 
 O SourceMind AI centraliza upload, processamento, recuperação semântica, resposta fundamentada, histórico e métricas em uma aplicação SaaS com backend FastAPI, frontend React, banco relacional e busca vetorial.
 
-## 4. O Que É RAG
+## O Que É RAG
 
 RAG, ou Retrieval-Augmented Generation, combina recuperação de informação com geração por LLM. Antes de responder, o sistema busca trechos relevantes no banco vetorial e envia esse contexto ao modelo. Isso reduz alucinação e permite mostrar as fontes usadas.
 
-## 5. Por Que Este Projeto É Voltado Para AI Engineering
+## Por Que Este Projeto É Voltado Para AI Engineering
 
 - Separação clara entre rotas, schemas, repositories e services.
 - Providers de IA intercambiáveis: Gemini, OpenAI e Mock.
@@ -34,7 +34,7 @@ RAG, ou Retrieval-Augmented Generation, combina recuperação de informação co
 - Docker Compose para execução reprodutível.
 - Testes automatizados e CI.
 
-## 6. Arquitetura
+## Arquitetura
 
 ```text
 React/Vite Frontend
@@ -54,7 +54,7 @@ Camadas principais:
 - `app/repositories`: acesso a dados com SQLAlchemy 2.0.
 - `frontend/src`: interface React com TypeScript e Tailwind.
 
-## 7. Pipeline RAG
+## Pipeline RAG
 
 1. Upload de PDF.
 2. Extração de texto por página com PyMuPDF.
@@ -67,7 +67,7 @@ Camadas principais:
 9. Geração da resposta.
 10. Registro de pergunta, fontes e métricas.
 
-## 8. Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 Backend:
 
@@ -103,7 +103,7 @@ Infra:
 - Docker Compose
 - GitHub Actions
 
-## 9. Provedores de IA
+## Provedores de IA
 
 Toda chamada de IA passa por `app/services/llm`.
 
@@ -112,7 +112,7 @@ Toda chamada de IA passa por `app/services/llm`.
 - `LLM_PROVIDER=mock`: roda sem chave externa, ideal para demo local e testes.
 - Se Gemini/OpenAI forem selecionados sem chave, o sistema faz fallback seguro para MockProvider e registra aviso em log.
 
-## 10. Funcionalidades
+## Funcionalidades
 
 - Registro e login com JWT.
 - Perfis `admin`, `analyst` e `viewer`.
@@ -126,7 +126,7 @@ Toda chamada de IA passa por `app/services/llm`.
 - Dashboard React.
 - Execução completa com Docker.
 
-## 11. Modelagem De Dados
+## Modelagem De Dados
 
 Tabelas principais:
 
@@ -140,7 +140,7 @@ Tabelas principais:
 
 A migração Alembic inicial cria `CREATE EXTENSION IF NOT EXISTS vector;` para habilitar pgvector no PostgreSQL.
 
-## 12. Guardrails
+## Guardrails
 
 O prompt do RAG instrui o assistente a:
 
@@ -157,7 +157,7 @@ Resposta segura padrão:
 Não encontrei essa informação nos documentos enviados.
 ```
 
-## 13. Métricas E Avaliação
+## Métricas E Avaliação
 
 O sistema acompanha:
 
@@ -170,10 +170,10 @@ O sistema acompanha:
 - perguntas sem resposta;
 - documentos mais consultados.
 
-## 14. Como Rodar Com Docker
+## Como rodar com Docker
 
 ```powershell
-cd E:\sourcemind-ai
+# Execute na raiz do repositório
 docker compose up --build
 ```
 
@@ -199,7 +199,7 @@ Com essas portas:
 
 O Compose usa `LLM_PROVIDER=mock` por padrão, então o projeto roda sem Gemini ou OpenAI.
 
-## 15. Como Rodar Localmente
+## Como Rodar Localmente
 
 Backend:
 
@@ -220,7 +220,7 @@ npm install
 npm run dev
 ```
 
-## 16. Variáveis De Ambiente
+## Variáveis De Ambiente
 
 Use `.env.example` como referência. Principais variáveis:
 
@@ -241,7 +241,7 @@ Use `.env.example` como referência. Principais variáveis:
 
 Nunca versionar `.env`.
 
-## 17. Endpoints Principais
+## Endpoints Principais
 
 Autenticação:
 
@@ -272,7 +272,7 @@ Feedback e métricas:
 - `GET /metrics/rag`
 - `GET /metrics/documents`
 
-## 18. Frontend React
+## Frontend React
 
 O frontend inclui:
 
@@ -285,7 +285,7 @@ O frontend inclui:
 - tela de métricas;
 - tratamento amigável de erros de API.
 
-## 19. Testes
+## Testes
 
 Backend:
 
@@ -307,31 +307,31 @@ CI:
 - frontend npm audit + build;
 - validação do Docker Compose.
 
-## 20. Screenshots
+## Telas
 
 As telas abaixo mostram o SourceMind AI em funcionamento, desde o acesso inicial até a consulta inteligente com evidências verificáveis.
 
 ### Login
 
-![Login do SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28173%29.png)
+![Login do SourceMind AI](docs/screenshots/login.png)
 
 ### Dashboard
 
-![Dashboard do SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28174%29.png)
+![Dashboard do SourceMind AI](docs/screenshots/painel.png)
 
 ### Documentos
 
-![Gestão de documentos no SourceMind AI](docs/screenshots/Captura%20de%20Tela%20%28175%29.png)
+![Gestão de documentos no SourceMind AI](docs/screenshots/documentos.png)
 
 ### Consulta Inteligente
 
-![Consulta inteligente com evidências verificáveis](docs/screenshots/Captura%20de%20Tela%20%28176%29.png)
+![Consulta inteligente com evidências verificáveis](docs/screenshots/consulta.png)
 
 ### Histórico
 
-![Histórico de perguntas e respostas](docs/screenshots/Captura%20de%20Tela%20%28177%29.png)
+![Histórico de perguntas e respostas](docs/screenshots/historico.png)
 
-## 21. Roadmap
+## Roadmap
 
 - Upload de DOCX.
 - Suporte a múltiplos documentos na mesma pergunta.
@@ -341,6 +341,6 @@ As telas abaixo mostram o SourceMind AI em funcionamento, desde o acesso inicial
 - CI/CD com deploy automatizado.
 - Controle avançado de permissões.
 
-## 22. O Que Aprendi Construindo Este Projeto
+## O Que Aprendi Construindo Este Projeto
 
 Este projeto consolida práticas essenciais de AI Engineering em produção: separar provider de IA da regra de negócio, persistir fontes e métricas, validar respostas por contexto recuperado, criar fallback local sem API key e integrar backend, frontend, banco vetorial, testes e Docker em uma experiência demonstrável.
