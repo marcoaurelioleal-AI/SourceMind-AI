@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_db, get_settings
 from app.core.config import Settings
+from app.core.security import create_access_token, decode_access_token
 from app.db.base import Base
 from app.main import app
 from app.models.user import User
@@ -103,3 +105,14 @@ def test_login_rejects_invalid_password(client: TestClient) -> None:
     )
 
     assert response.status_code == 401
+
+
+def test_access_token_lifecycle() -> None:
+    settings = Settings(secret_key="test-only-secret-for-token-lifecycle", llm_provider="mock")
+    token = create_access_token("42", settings)
+    assert decode_access_token(token, settings)["sub"] == "42"
+    expired = create_access_token("42", settings, expires_delta=timedelta(minutes=-1))
+    with pytest.raises(ValueError, match="Invalid authentication token"):
+        decode_access_token(expired, settings)
+    with pytest.raises(ValueError, match="Invalid authentication token"):
+        decode_access_token("invalid", settings)
